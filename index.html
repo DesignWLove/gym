@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>36 אימונים בבית</title>
+<meta name="claude:search" content="אפליקציית אימוני כוח ביתיים בעברית ל־12 שבועות. כוללת תוכנית אימונים, סימון התקדמות, טיימר מנוחה, מעקב משקל ותזכורות ליומן.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f8;--card:#fff;--ink:#14204a;--mut:#56608a;--line:#cdd4e8;--hi:#ffc21a;--on:#14204a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1730;--card:#19234a;--ink:#eef1fc;--mut:#a7b0d6;--line:#313d6e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1730;--card:#19234a;--ink:#eef1fc;--mut:#a7b0d6;--line:#313d6e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 40px}
+h1{font-size:2rem;font-weight:900;line-height:1.15;margin:0}h2{font-size:1.2rem;margin:28px 0 8px}p{margin:6px 0;color:var(--mut)}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:16px 0 4px;direction:rtl}
+#grid i{aspect-ratio:1/1.6;border:1px solid var(--line);border-radius:3px}
+#grid i:nth-child(-n+36).on{background:var(--hi);border-color:var(--hi)}
+.tabs{display:flex;gap:6px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+.tabs button{flex:1}button[aria-pressed=true],.main{background:var(--hi);color:var(--on);border-color:var(--hi);font-weight:600}
+.main{width:100%;margin-top:12px}
+label.ex{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+label.ex input{min-height:0;width:24px;height:24px;flex:none;accent-color:#e5a900}
+label.ex span{display:block;color:var(--mut);font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{width:120px}
+ul{padding-inline-start:20px;margin:6px 0}
+nav{display:flex;gap:6px;margin:16px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0}
+nav button{flex:1;padding:8px 2px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.name{border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-align:start}
+.how{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.sets{display:flex;gap:6px;margin-top:8px}.sets input{width:100%;min-width:0;text-align:center;background:var(--bg)}
+textarea{width:100%;height:90px;font:12px monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+svg{width:100%;height:120px}
+</style>
+</head>
+<body>
+<main>
+<h1>36 אימונים בבית</h1>
+<div id="grid" aria-hidden="true"></div><p id="count"></p>
+<nav id="nav"></nav>
+
+<section id="train">
+<div class="tabs" id="tabs"></div>
+<p>חימום 5 דקות: ריצה במקום, סיבובי ידיים, 10 סקוואטים. לחץ על שם תרגיל להסבר, ורשום חזרות בכל סט.</p>
+<div id="list"></div>
+<button id="rest" class="main">התחל מנוחה (90 שניות)</button>
+<button class="main" id="done">שמור וסיים אימון</button>
+<p id="msg" role="status"></p>
+</section>
+
+<section id="hist" hidden><h2>יומן אימונים</h2><div id="log"></div><button id="undo">מחק את האימון האחרון</button></section>
+
+<section id="prog" hidden>
+<div class="card" id="stats"></div>
+<h2>משקל</h2>
+<div class="row"><input type="number" id="kg" step="0.1" inputmode="decimal" placeholder="ק״ג" aria-label="משקל"><button id="addkg">שמור משקל</button></div>
+<div id="chart"></div><p id="weights"></p>
+</section>
+
+<section id="more" hidden>
+<h2>תזכורות ליומן</h2>
+<p>36 אימונים בימים א׳, ג׳, ה׳, עם התראה 30 דקות לפני ובזמן האימון.</p>
+<div class="row"><label for="time">שעה</label><input type="time" id="time" value="18:00"></div>
+<button class="main" id="ics">הורד תזכורות</button>
+<p id="icsmsg" role="status">פתח את הקובץ ואשר ״הוסף הכל״. אם זה לא עובד, צור תזכורת שבועית באפליקציית ״תזכורות״.</p>
+<h2>אוכל ושינה</h2>
+<ul><li>בערך 2,700 קלוריות ו־100 עד 120 גרם חלבון ביום.</li><li>ביצים, עוף, טונה, קוטג׳, יוגורט, עדשים, חומוס.</li><li>7 עד 9 שעות שינה.</li><li>אין עלייה במשקל שבועיים? הוסף 250 קלוריות.</li></ul>
+<h2>גיבוי ושחזור</h2>
+<p>לגיבוי: לחץ ״צור גיבוי״, העתק את הטקסט ושמור בפתקים. לשחזור: הדבק כאן ולחץ ״שחזר״.</p>
+<textarea id="bk" aria-label="טקסט גיבוי" dir="ltr"></textarea>
+<div class="row"><button id="exp">צור גיבוי</button><button id="imp">שחזר</button></div><p id="bkmsg" role="status"></p>
+<p>כאב חד, סחרחורת או כאב בחזה: עוצרים. אם יש בעיה רפואית, בדוק עם רופא.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const W={
+"א":[["סקוואט","4 × 10–20","גב ישר, ירכיים לפחות עד מקביל לרצפה"],["שכיבות סמיכה","4 × 6–15","קשה? ידיים על שולחן יציב. קל? רגליים מוגבהות"],["גשר ישבן","4 × 12–20","עצירה של 2 שניות למעלה"],["חתירה עם תיק גב","4 × 10–15","תיק עם בקבוקים, מושכים אל הבטן. מאזן את החזה"],["פלאנק","3 × 20–45 שניות","גוף בקו ישר"]],
+"ב":[["שכיבות סמיכה רחבות","4 × 6–15","לחזה"],["מקבילים על כיסא","3 × 6–15","ליד האחורית. כיסא יציב צמוד לקיר"],["כפיפת מרפקים עם תיק","4 × 10–15","ליד הקדמית"],["לחיצת כתפיים עם תיק","3 × 8–15","בלי לקשת את הגב"],["מכרעים לאחור","3 × 8–15 לכל רגל","צעד גדול, ברך כמעט נוגעת"]],
+"ג":[["סקוואט בולגרי","4 × 6–12 לכל רגל","רגל אחורית על ספה"],["הרמת אגן ברגל אחת","3 × 8–15 לכל רגל","כתפיים על ספה או רצפה"],["שכיבות סמיכה יהלום","3 × 5–12","לחזה וליד האחורית"],["חתירה עם תיק גב","4 × 10–15","שכמות אחורה"],["עליות תאומים","3 × 15–25","לאט, על מדרגה"]]};
+// name: [steps, common mistake, easier, harder]
+const H={
+"סקוואט":[["רגליים ברוחב כתפיים, אצבעות מעט החוצה","שולחים את הישבן אחורה ולמטה","יורדים עד שהירך מקבילה לרצפה","דוחפים דרך כל כף הרגל ועולים"],"ברכיים קורסות פנימה או עקבים מתרוממים","לשבת על כיסא ולקום","להחזיק תיק מלא צמוד לחזה"],
+"שכיבות סמיכה":[["כפות ידיים מעט רחבות מהכתפיים","גוף ישר מהראש לעקבים, בטן וישבן מכווצים","יורדים עד שהחזה כמעט נוגע, מרפקים בזווית של כ־45 מעלות","דוחפים עד יישור הידיים"],"אגן שנופל או מתרומם","ידיים על שולחן יציב","רגליים על ספה"],
+"גשר ישבן":[["שוכבים על הגב, ברכיים כפופות, כפות רגליים על הרצפה","דוחפים בעקבים ומרימים את האגן","מכווצים ישבן 2 שניות","יורדים לאט"],"קשת בגב התחתון","טווח תנועה קצר יותר","תיק מלא על האגן"],
+"חתירה עם תיק גב":[["אוחזים בתיק בשתי ידיים","מתכופפים מהאגן, גב ישר וברכיים מעט כפופות","מושכים אל הבטן, מרפקים קרוב לגוף","מורידים לאט"],"גב מעוגל או תנופה","פחות בקבוקים","עצירה למעלה וירידה של 3 שניות"],
+"פלאנק":[["נשענים על האמות, מרפקים מתחת לכתפיים","גוף ישר","מכווצים בטן וישבן ונושמים"],"אגן נמוך","ברכיים על הרצפה","להרים רגל אחת לסירוגין"],
+"שכיבות סמיכה רחבות":[["ידיים רחבות בבירור מהכתפיים","גוף ישר","יורדים בשליטה ודוחפים חזרה"],"ראש נשמט קדימה","ידיים על שולחן יציב","ירידה של 3 שניות"],
+"מקבילים על כיסא":[["כיסא יציב צמוד לקיר, ידיים בקצה המושב","ישבן קרוב לכיסא","יורדים עד שהמרפקים בערך ב־90 מעלות","דוחפים ומיישרים"],"ירידה עמוקה מדי שמעמיסה על הכתף","ברכיים כפופות","רגליים ישרות"],
+"כפיפת מרפקים עם תיק":[["עומדים זקוף ואוחזים בידית התיק, כפות ידיים זו מול זו","מרפקים צמודים לגוף","מכופפים עד למעלה ומורידים לאט"],"תנופה מהגב","פחות משקל","יד אחת בכל פעם"],
+"לחיצת כתפיים עם תיק":[["אוחזים בתיק בגובה הכתפיים","מכווצים בטן","דוחפים מעל הראש ומורידים לאט"],"קשת בגב","פחות משקל","עוד בקבוקים"],
+"מכרעים לאחור":[["עומדים זקוף","צעד גדול לאחור","יורדים עד שהברך האחורית כמעט נוגעת","דוחפים ברגל הקדמית וחוזרים"],"צעד קצר ואיבוד שיווי משקל","להיאחז בקיר","עם תיק מלא"],
+"סקוואט בולגרי":[["עומדים עם הגב לספה","מניחים עליה את גב כף הרגל האחורית","יורדים ישר למטה","עולים דרך הרגל הקדמית"],"רגל קדמית קרובה מדי לספה","מכרעים רגילים","להחזיק תיק"],
+"הרמת אגן ברגל אחת":[["שוכבים על הגב, רגל אחת על הרצפה והשנייה באוויר","דוחפים בעקב ומרימים אגן","עוצרים ויורדים לאט"],"האגן נוטה לצד","שתי רגליים","כתפיים על ספה"],
+"שכיבות סמיכה יהלום":[["אגודלים ואצבעות מורות יוצרים צורת יהלום מתחת לחזה","גוף ישר","יורדים ודוחפים, מרפקים קרוב לגוף"],"מרפקים נפתחים לצדדים","ידיים על שולחן יציב","ירידה איטית"],
+"עליות תאומים":[["עומדים על קצה מדרגה ונאחזים","יורדים עם העקבים","עולים גבוה על קצות האצבעות ועוצרים"],"קפיצות מהירות","על רצפה ישרה","רגל אחת"]};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let n=load("n",0),kg=load("kg",[]),log=load("log",[]),draft=load("draft",{}),day="אבג"[n%3];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const today=()=>new Date().toLocaleDateString("he-IL");
+function progress(){
+ $("grid").innerHTML=Array.from({length:36},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+ $("count").textContent=`${n} מתוך 36 אימונים. שבוע ${Math.min(12,Math.floor(n/3)+1)}`;
+}
+function show(d){
+ day=d;$("tabs").replaceChildren(...Object.keys(W).map(k=>{const b=el("button","","אימון "+k+"׳");b.setAttribute("aria-pressed",k===d);b.onclick=()=>show(k);return b}));
+ $("list").replaceChildren(...W[d].map(([name,plan,tip])=>{
+  const c=el("div","card"),b=el("button","name",name),how=el("div","how"),h=H[name];
+  how.hidden=true;b.setAttribute("aria-expanded","false");
+  b.onclick=()=>{how.hidden=!how.hidden;b.setAttribute("aria-expanded",!how.hidden)};
+  const ol=el("ol");h[0].forEach(x=>ol.append(el("li","",x)));
+  how.append(ol,el("p","","טעות נפוצה: "+h[1]),el("p","","קל יותר: "+h[2]),el("p","","קשה יותר: "+h[3]));
+  c.append(b,el("div","",plan),el("p","",tip));
+  const last=[...log].reverse().find(s=>s.ex[name]);
+  if(last)c.append(el("p","",`בפעם הקודמת (${last.d}): ${last.ex[name].filter(Boolean).join(", ")}`));
+  const sets=el("div","sets");
+  for(let i=0;i<parseInt(plan);i++){const f=el("input");f.type="number";f.inputMode="numeric";f.min=0;f.placeholder="סט "+(i+1);f.setAttribute("aria-label",name+" סט "+(i+1));
+   f.value=draft[d+name]?.[i]||"";f.oninput=()=>{(draft[d+name]??=[])[i]=f.value;save("draft",draft)};sets.append(f)}
+  c.append(sets,how);return c}));
+}
+function history(){
+ $("log").replaceChildren(...[...log].reverse().map(s=>{const c=el("div","card");c.append(el("b","",`${s.d}, אימון ${s.day}׳`));Object.entries(s.ex).forEach(([k,v])=>c.append(el("div","",k+": "+v.filter(Boolean).join(", "))));return c}));
+ if(!log.length)$("log").append(el("p","","עדיין אין אימונים ביומן. סיים אימון ראשון והוא יופיע כאן."));
+}
+function stats(){
+ const reps=log.reduce((a,s)=>a+Object.values(s.ex).flat().reduce((x,y)=>x+(+y||0),0),0);
+ const week=Date.now()-7*864e5;
+ $("stats").textContent=`אימונים ב־7 הימים האחרונים: ${log.filter(s=>s.t>week).length} מתוך 3. סה״כ חזרות ושניות ביומן: ${reps}.`;
+ $("weights").textContent=kg.length?kg.slice(-6).map(x=>`${x.d}: ${x.v} ק״ג`).join(" | "):"שקול פעם בשבוע, בבוקר.";
+ const v=kg.slice(-12).map(x=>+x.v);
+ if(v.length<2){$("chart").innerHTML="";return}
+ const lo=Math.min(...v),r=Math.max(...v)-lo||1;
+ $("chart").innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="גרף משקל"><polyline fill="none" stroke="#e5a900" stroke-width="3" points="${v.map((y,i)=>`${5+i*290/(v.length-1)},${90-(y-lo)/r*80}`).join(" ")}"/></svg>`;
+}
+const refresh=()=>{progress();show(day);history();stats()};
+const pages={train:"אימון",hist:"יומן",prog:"התקדמות",more:"עוד"};
+function go(p){Object.keys(pages).forEach(k=>$(k).hidden=k!==p);$("nav").replaceChildren(...Object.entries(pages).map(([k,t])=>{const b=el("button","",t);b.setAttribute("aria-pressed",k===p);b.onclick=()=>go(k);return b}))}
+$("done").onclick=()=>{
+ const ex={};W[day].forEach(([name])=>{const v=draft[day+name];if(v?.some(x=>+x>0))ex[name]=Array.from(v,x=>x||"")});
+ if(!Object.keys(ex).length){$("msg").textContent="רשום חזרות לפחות בסט אחד ואז שמור.";return}
+ log.push({d:today(),t:Date.now(),day,ex});W[day].forEach(([name])=>delete draft[day+name]);
+ n=Math.min(36,n+1);const ok=save("log",log)&&save("n",n)&&save("draft",draft);
+ day="אבג"[n%3];refresh();$("msg").textContent=ok?"האימון נשמר ביומן.":"הדפדפן לא מאפשר לשמור. צור גיבוי במסך ״עוד״.";
+};
+$("undo").onclick=()=>{if(!log.length)return;log.pop();n=Math.max(0,n-1);save("log",log);save("n",n);day="אבג"[n%3];refresh()};
+$("exp").onclick=()=>{$("bk").value=JSON.stringify({n,kg,log});$("bk").select();$("bkmsg").textContent="העתק את הטקסט ושמור אותו."};
+$("imp").onclick=()=>{try{const o=JSON.parse($("bk").value);if(!Array.isArray(o.log)||!Array.isArray(o.kg))throw 0;n=Math.min(36,+o.n||0);kg=o.kg;log=o.log;save("n",n);save("kg",kg);save("log",log);day="אבג"[n%3];refresh();$("bkmsg").textContent="הנתונים שוחזרו."}catch(e){$("bkmsg").textContent="הטקסט לא תקין. הדבק את הגיבוי המלא."}};
+let t;
+$("rest").onclick=()=>{clearInterval(t);const end=Date.now()+90000;const tick=()=>{const s=Math.ceil((end-Date.now())/1000);if(s<=0){clearInterval(t);$("rest").textContent="המנוחה נגמרה, לסט הבא";return}$("rest").textContent=`מנוחה: ${s} שניות`};tick();t=setInterval(tick,500)};
+$("addkg").onclick=()=>{const v=parseFloat($("kg").value);if(!(v>30&&v<200))return;const d=new Date();kg.push({d:d.getDate()+"/"+(d.getMonth()+1),v});save("kg",kg);$("kg").value="";stats()};
+function ics(){
+ const [h,m]=($("time").value||"18:00").split(":");
+ const d=new Date();d.setDate(d.getDate()+1);
+ while(![0,2,4].includes(d.getDay()))d.setDate(d.getDate()+1);
+ const p=x=>String(x).padStart(2,"0");
+ const start=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${h}${m}00`;
+ const alarm=t=>["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:זמן להתאמן",`TRIGGER:${t}`,"END:VALARM"];
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//home36//HE","BEGIN:VEVENT",`UID:${Date.now()}@home36`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,"")}`,`DTSTART:${start}`,"DURATION:PT45M","RRULE:FREQ=WEEKLY;WKST=SU;BYDAY=SU,TU,TH;COUNT=36","SUMMARY:אימון כוח בבית 💪",...alarm("-PT30M"),...alarm("PT0S"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+let dl=null;
+if(window.claude&&window.claude.use)window.claude.use("downloads").then(x=>dl=x);
+$("ics").onclick=async()=>{
+ const data=ics(),filename="workouts.ics";
+ try{
+  if(dl)await dl.save({filename,data});
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar"}));a.download=filename;document.body.append(a);a.click();a.remove()}
+ }catch(e){$("icsmsg").textContent="ההורדה לא הושלמה. נסה שוב, או הגדר תזכורת חוזרת באפליקציית ״תזכורות״ בימים א׳, ג׳, ה׳."}
+};
+go("train");refresh();
+</script>
+</body>
+</html>
