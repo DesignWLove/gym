@@ -64,6 +64,15 @@ nav button{max-width:130px;border-color:transparent}
 .box li{counter-increment:s;background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}
 .box li::before{content:counter(s);display:block;width:28px;height:28px;line-height:28px;margin:0 auto 4px;border-radius:50%;background:var(--hi);color:var(--on);font-weight:700}
 .tip{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}.box input{width:100%;text-align:center;margin:8px 0}
+#grid i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.8rem;color:#14204a}
+#grid i:nth-child(-n+36).t1{background:#ffc21a}#grid i:nth-child(-n+36).t2{background:#5cc8ff}#grid i:nth-child(-n+36).t3{background:#ff8fa3}
+nav button{padding:6px 0;font-size:.75rem;white-space:pre-line;line-height:1.3}
+.danger{background:#c62839;color:#fff;border-color:#c62839;width:100%}
+.hero{background:linear-gradient(135deg,#0f7a5a,#2ecc8f);color:#fff;border-radius:20px;padding:22px;text-align:center}.hero b{display:block;font-size:1.6rem}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}.chips button{padding:8px 0;font-size:.85rem}
+.meal{display:flex;gap:12px;align-items:center;width:100%;text-align:start;margin:10px 0;border-radius:18px;box-shadow:0 3px 0 var(--line)}
+.emo{font-size:2rem;width:62px;height:62px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(135deg,#ffe28a,#ffb347)}
+.meal b{display:block}.pill{display:inline-block;background:var(--bg);border-radius:20px;padding:0 8px;margin:4px 0 0 4px;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -71,7 +80,7 @@ nav button{max-width:130px;border-color:transparent}
 <div id="pop" hidden role="dialog" aria-modal="true"></div>
 <main>
 <h1>36 אימונים בבית</h1>
-<div id="grid" aria-hidden="true"></div><p id="count"></p>
+<div id="grid" aria-label="מפת אימונים"></div><p id="count"></p>
 <nav id="nav"></nav>
 
 <section id="train">
@@ -88,11 +97,19 @@ nav button{max-width:130px;border-color:transparent}
 <section id="prog" hidden>
 <div class="card" id="stats"></div>
 <h2>הישגים</h2><div id="badges"></div>
-<h2>חלבון היום</h2><p id="ptext"></p><div id="pbar"><b></b></div>
-<div class="row"><button data-p="10">+10 גרם</button><button data-p="25">+25 גרם</button><button data-p="0">אפס</button></div>
 <h2>משקל</h2>
 <div class="row"><input type="number" id="kg" step="0.1" inputmode="decimal" placeholder="ק״ג" aria-label="משקל"><button id="addkg">שמור משקל</button></div>
 <div id="chart"></div><p id="weights"></p>
+</section>
+
+<section id="food" hidden>
+<div class="hero"><b>🍽️ התפריט שלי</b><span>כ־2,700 קלוריות ו־110 גרם חלבון ביום</span></div>
+<div class="card"><h2>חלבון היום</h2><p id="ptext"></p><div id="pbar"><b></b></div>
+<div class="row"><button data-p="10">+10 גרם</button><button data-p="25">+25 גרם</button><button data-p="0">אפס</button></div>
+</div>
+<div class="chips" id="chips"></div><div id="meals"></div>
+<p>דוגמה ליום: ארוחת בוקר, צהריים, ביניים וערב, ועוד ביניים אם חסר. אין עלייה במשקל שבועיים? הוסף ביניים. שינה: 7 עד 9 שעות.</p>
+<p>הערכים משוערים ומשתנים לפי מוצר וכמות. אם יש אלרגיה, בדוק את המרכיבים.</p>
 </section>
 
 <section id="more" hidden>
@@ -101,12 +118,11 @@ nav button{max-width:130px;border-color:transparent}
 <div class="row"><label for="time">שעה</label><input type="time" id="time" value="18:00"></div>
 <button class="main" id="ics">הורד תזכורות</button>
 <p id="icsmsg" role="status">פתח את הקובץ ואשר ״הוסף הכל״. אם זה לא עובד, צור תזכורת שבועית באפליקציית ״תזכורות״.</p>
-<h2>אוכל ושינה</h2>
-<ul><li>בערך 2,700 קלוריות ו־100 עד 120 גרם חלבון ביום.</li><li>ביצים, עוף, טונה, קוטג׳, יוגורט, עדשים, חומוס.</li><li>7 עד 9 שעות שינה.</li><li>אין עלייה במשקל שבועיים? הוסף 250 קלוריות.</li></ul>
 <h2>גיבוי ושחזור</h2>
 <p>לגיבוי: לחץ ״צור גיבוי״, העתק את הטקסט ושמור בפתקים. לשחזור: הדבק כאן ולחץ ״שחזר״.</p>
 <textarea id="bk" aria-label="טקסט גיבוי" dir="ltr"></textarea>
 <div class="row"><button id="exp">צור גיבוי</button><button id="imp">שחזר</button></div><p id="bkmsg" role="status"></p>
+<h2>מחיקת נתונים</h2><p>מוחק מהמכשיר את היומן, המשקל והחלבון. אי אפשר לבטל.</p><button id="wipe" class="danger">🗑️ מחיקת נתונים</button><p id="wmsg" role="status"></p>
 <p>כאב חד, סחרחורת או כאב בחזה: עוצרים. אם יש בעיה רפואית, בדוק עם רופא.</p>
 </section>
 </main>
@@ -144,7 +160,8 @@ if(!obj(draft))draft={};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const today=()=>new Date().toLocaleDateString("he-IL");
 function progress(){
- $("grid").innerHTML=Array.from({length:36},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+ const off=Math.max(0,n-log.length);
+ $("grid").replaceChildren(...Array.from({length:36},(_,i)=>{const s=i<n&&log[i-off];return el("i",s?"t"+("אבג".indexOf(s.day)+1):i<n?"on":"",s?s.day:"")}));
  $("count").textContent=`${n} מתוך 36 אימונים. שבוע ${Math.min(12,Math.floor(n/3)+1)}`;
 }
 function show(d){
@@ -187,7 +204,7 @@ function stats(){
  $("chart").innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="גרף משקל"><polyline fill="none" stroke="#e5a900" stroke-width="3" points="${v.map((y,i)=>`${5+i*290/(v.length-1)},${90-(y-lo)/r*80}`).join(" ")}"/></svg>`;
 }
 const refresh=()=>{progress();show(day);renderLog();stats();badges();protein()};
-const pages={train:"💪 אימון",hist:"📖 יומן",prog:"📈 התקדמות",more:"⚙️ עוד"};
+const pages={train:"💪\nאימון",hist:"📖\nיומן",food:"🥗\nתזונה",prog:"📈\nהתקדמות",more:"⚙️\nעוד"};
 function go(p){Object.keys(pages).forEach(k=>$(k).hidden=k!==p);$("nav").replaceChildren(...Object.entries(pages).map(([k,t])=>{const b=el("button","",t);b.setAttribute("aria-pressed",k===p);b.onclick=()=>{go(k);scrollTo(0,0)};return b}))}
 $("exp").onclick=()=>{$("bk").value=JSON.stringify({n,kg,log});$("bk").select();$("bkmsg").textContent="העתק את הטקסט ושמור אותו."};
 $("imp").onclick=()=>{try{const o=JSON.parse($("bk").value);if(!Array.isArray(o.log)||!Array.isArray(o.kg))throw 0;n=Math.floor(Math.min(36,num(o.n)));kg=cleanKg(o.kg);log=cleanLog(o.log);save("n",n);save("kg",kg);save("log",log);day="אבג"[n%3];refresh();$("bkmsg").textContent="הנתונים שוחזרו."}catch(e){$("bkmsg").textContent="הטקסט לא תקין. הדבק את הגיבוי המלא."}};
@@ -255,7 +272,27 @@ $("ics").onclick=async()=>{
   else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar"}));a.download=filename;document.body.append(a);a.click();a.remove()}
  }catch(e){$("icsmsg").textContent="ההורדה לא הושלמה. נסה שוב, או הגדר תזכורת חוזרת באפליקציית ״תזכורות״ בימים א׳, ג׳, ה׳."}
 };
-go("train");refresh();
+const MEALS={"בוקר": [["חביתה, לחם וקוטג׳", "🍳", "620", "38", "10", "3 ביצים, 2 פרוסות לחם מלא, חצי גביע קוטג׳, ירקות", "מטגנים חביתה ומגישים עם הלחם, הקוטג׳ והירקות."], ["דייסת שיבולת שועל חלבית", "🥣", "600", "30", "7", "80 גרם שיבולת שועל, כוס וחצי חלב, בננה, כף חמאת בוטנים, חצי גביע יוגורט חלבון", "מבשלים את השיבולת בחלב ומוסיפים מעל את השאר."], ["שקשוקה", "🍅", "580", "30", "20", "3 ביצים, רסק עגבניות, פלפל, בצל, לחם מלא, גבינה לבנה", "מאדים ירקות ורוטב, שוברים ביצים ומכסים."], ["פנקייק בננה", "🥞", "590", "28", "15", "2 ביצים, בננה, 60 גרם שיבולת שועל, יוגורט חלבון, דבש", "טוחנים, מטגנים עיגולים קטנים ומגישים עם יוגורט."], ["יוגורט עם גרנולה", "🍓", "520", "35", "3", "גביע יוגורט חלבון גדול, 50 גרם גרנולה, פרי, אגוזים", "מרכיבים בקערה."], ["טוסט גבינה וביצה", "🥪", "610", "34", "10", "2 פרוסות לחם, 2 פרוסות גבינה צהובה, 2 ביצים, עגבנייה", "מכינים טוסט ומוסיפים ביצים בצד."]], "צהריים": [["חזה עוף ואורז", "🍗", "750", "55", "30", "180 גרם חזה עוף, כוס וחצי אורז מבושל, ירקות, כף שמן זית", "צולים את העוף במחבת ומגישים עם אורז וסלט."], ["פסטה בולונז", "🍝", "820", "45", "30", "100 גרם פסטה יבשה, 150 גרם בקר טחון רזה, רוטב עגבניות, בצל", "מטגנים בשר ובצל, מוסיפים רוטב ומערבבים עם הפסטה."], ["מג׳דרה עם ביצים", "🍛", "720", "32", "40", "אורז, עדשים, בצל מטוגן, 2 ביצים קשות, סלט", "מבשלים עדשים ואורז יחד ומוסיפים בצל וביצים."], ["פרגית ותפוחי אדמה", "🥔", "780", "48", "45", "180 גרם פרגית, 3 תפוחי אדמה, ברוקולי, שמן זית, פפריקה", "מתבלים ואופים ב־200 מעלות כ־40 דקות, עד שהעוף מבושל לגמרי."], ["פיתה הודו וחומוס", "🥙", "700", "46", "20", "160 גרם חזה הודו טרי, 2 פיתות, 3 כפות חומוס, סלט", "צולים רצועות הודו וממלאים פיתות."], ["מוקפץ בקר ונודלס", "🥡", "760", "42", "25", "150 גרם רצועות בקר, נודלס, גזר, פלפל, סויה", "צורבים בקר, מוסיפים ירקות, נודלס וסויה."]], "ביניים": [["שייק בננה וחלבון", "🥤", "420", "25", "4", "כוס חלב, בננה, גביע יוגורט חלבון, כף חמאת בוטנים", "טוחנים הכול בבלנדר."], ["כריך חמאת בוטנים", "🥜", "400", "15", "3", "2 פרוסות לחם מלא, 2 כפות חמאת בוטנים, בננה", "מורחים ומניחים פרוסות בננה."], ["קוטג׳ ופרי", "🍎", "250", "24", "2", "גביע קוטג׳, תפוח או אגס, קינמון", "חותכים פרי ומגישים עם הקוטג׳."], ["ביצים קשות וקרקרים", "🥚", "300", "17", "12", "2 ביצים, 4 קרקרים מלאים, מלפפון", "מבשלים ביצים כ־10 דקות."], ["אדממה מומלחת", "🫛", "220", "18", "8", "200 גרם אדממה קפואה, מלח גס", "חולטים 5 דקות ומסננים."], ["תמרים ואגוזים", "🌰", "320", "7", "1", "3 תמרים, חופן אגוזי מלך ושקדים", "נשנוש מהיר ועתיר אנרגיה."]], "ערב": [["סלט עוף גדול", "🥗", "600", "45", "20", "150 גרם עוף, חסה, עגבניות, מלפפון, קינואה, טחינה", "צולים עוף וחותכים מעל הסלט."], ["טורטיה עוף וירקות", "🌯", "650", "42", "20", "2 טורטיות, 140 גרם עוף, פלפל, בצל, טחינה", "מקפיצים עוף וירקות ומגלגלים."], ["פשטידת ביצים וגבינות", "🧀", "550", "36", "35", "4 ביצים, קוטג׳, תרד, גבינה צהובה, לחם", "מערבבים ואופים ב־180 מעלות כ־25 דקות."], ["מרק עדשים ולחם", "🍲", "580", "28", "40", "עדשים כתומות, גזר, בצל, כמון, לחם, גבינה לבנה", "מבשלים עד לריכוך ומגישים עם לחם וגבינה."], ["קציצות הודו ובטטה", "🍠", "680", "44", "45", "180 גרם הודו טחון, ביצה, בטטה, סלט", "מכינים קציצות ואופים עם פלחי בטטה עד שמבושלים לגמרי."], ["טופו מוקפץ ואורז", "🍚", "620", "30", "20", "200 גרם טופו, אורז, ברוקולי, סויה, שומשום", "משחימים טופו, מוסיפים ירקות ורוטב."]]};
+function meals(cat){
+ $("chips").replaceChildren(...Object.keys(MEALS).map(k=>{const b=el("button","",k);b.setAttribute("aria-pressed",k===cat);b.onclick=()=>meals(k);return b}));
+ $("meals").replaceChildren(...MEALS[cat].map(([name,emo,kcal,p,min,ing,how])=>{
+  const b=el("button","meal"),txt=el("div");
+  txt.append(el("b","",name),el("span","pill","🔥 "+kcal+" קל׳"),el("span","pill","💪 "+p+" ג׳ חלבון"),el("span","pill","⏱️ "+min+" דק׳"));
+  b.append(el("span","emo",emo),txt);
+  b.onclick=()=>{const add=el("button","main","אכלתי, הוסף "+p+" גרם חלבון");add.onclick=()=>{protein();pr.g+=+p;save("protein",pr);protein();closePop()};
+   const list=el("ol");ing.split(", ").forEach(x=>list.append(el("li","",x)));
+   popup(el("h3","",emo+" "+name),list,el("div","tip","👨‍🍳 "+how),add,closeBtn("סגור"))};
+  return b}));
+}
+$("wipe").onclick=()=>{
+ const i=el("input"),err=el("p",""),yes=el("button","danger","מחק הכול");
+ i.type="password";i.inputMode="numeric";i.placeholder="סיסמה";i.setAttribute("aria-label","סיסמה");
+ yes.onclick=()=>{if(i.value!=="1234"){err.textContent="סיסמה שגויה";i.value="";return}
+  try{["n","kg","log","draft","protein"].forEach(k=>{localStorage.removeItem("w36:"+k);localStorage.removeItem(k)})}catch(e){err.textContent="הדפדפן לא מאפשר למחוק.";return}
+  n=0;kg=[];log=[];draft={};pr={};day="א";$("bk").value="";$("msg").textContent="";closePop();refresh();$("wmsg").textContent="כל הנתונים נמחקו."};
+ popup(el("h3","","מחיקת כל הנתונים"),el("p","","הקלד סיסמה כדי לאשר."),i,err,yes,closeBtn("ביטול"));
+};
+meals("בוקר");go("train");refresh();
 </script>
 </body>
 </html>
