@@ -2,7 +2,10 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="36 אימונים">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>36 אימונים בבית</title>
@@ -73,6 +76,9 @@ nav button{padding:6px 0;font-size:.75rem;white-space:pre-line;line-height:1.3}
 .meal{display:flex;gap:12px;align-items:center;width:100%;text-align:start;margin:10px 0;border-radius:18px;box-shadow:0 3px 0 var(--line)}
 .emo{font-size:2rem;width:62px;height:62px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(135deg,#ffe28a,#ffb347)}
 .meal b{display:block}.pill{display:inline-block;background:var(--bg);border-radius:20px;padding:0 8px;margin:4px 0 0 4px;font-size:.8rem}
+#cbar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}#cbar b{display:block;height:100%;width:0;background:#ff7a45;transition:width .4s}
+.wcard{text-align:center;border-top:8px solid var(--hi);border-radius:20px}.wcard .big{margin:0}.wcard .row{justify-content:center}.wcard .main{width:auto;margin:0}
+.wrow{display:flex;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 14px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -98,8 +104,9 @@ nav button{padding:6px 0;font-size:.75rem;white-space:pre-line;line-height:1.3}
 <div class="card" id="stats"></div>
 <h2>הישגים</h2><div id="badges"></div>
 <h2>משקל</h2>
-<div class="row"><input type="number" id="kg" step="0.1" inputmode="decimal" placeholder="ק״ג" aria-label="משקל"><button id="addkg">שמור משקל</button></div>
-<div id="chart"></div><p id="weights"></p>
+<div class="card wcard"><p>משקל נוכחי</p><div class="big" id="wnow"></div><span class="pill" id="wdelta"></span><div id="chart"></div>
+<div class="row"><input type="number" id="kg" step="0.1" inputmode="decimal" placeholder="ק״ג" aria-label="משקל"><button id="addkg" class="main">שמור משקל</button></div></div>
+<div id="weights"></div>
 </section>
 
 <section id="food" hidden>
@@ -107,6 +114,7 @@ nav button{padding:6px 0;font-size:.75rem;white-space:pre-line;line-height:1.3}
 <div class="card"><h2>חלבון היום</h2><p id="ptext"></p><div id="pbar"><b></b></div>
 <div class="row"><button data-p="10">+10 גרם</button><button data-p="25">+25 גרם</button><button data-p="0">אפס</button></div>
 </div>
+<div class="card"><h2>קלוריות היום</h2><p id="ctext"></p><div id="cbar"><b></b></div><div class="row"><button data-c="100">+100</button><button data-c="300">+300</button><button data-c="0">אפס</button></div></div>
 <div class="chips" id="chips"></div><div id="meals"></div>
 <p>דוגמה ליום: ארוחת בוקר, צהריים, ביניים וערב, ועוד ביניים אם חסר. אין עלייה במשקל שבועיים? הוסף ביניים. שינה: 7 עד 9 שעות.</p>
 <p>הערכים משוערים ומשתנים לפי מוצר וכמות. אם יש אלרגיה, בדוק את המרכיבים.</p>
@@ -197,11 +205,14 @@ function stats(){
  const total=log.reduce((a,s)=>a+Object.values(s.ex).flat().filter(Boolean).length,0);
  const week=Date.now()-7*864e5;
  $("stats").textContent=`אימונים ב־7 הימים האחרונים: ${log.filter(s=>s.t>week).length} מתוך 3. סה״כ סטים שהשלמת: ${total}.`;
- $("weights").textContent=kg.length?kg.slice(-6).map(x=>`${x.d}: ${x.v} ק״ג`).join(" | "):"שקול פעם בשבוע, בבוקר.";
- const v=kg.slice(-12).map(x=>+x.v);
+ const v=kg.slice(-12).map(x=>num(x.v));
+ $("wnow").textContent=v.length?v[v.length-1]+" ק״ג":"—";
+ const diff=kg.length>1?Math.round((num(kg[kg.length-1].v)-num(kg[0].v))*10)/10:0;
+ $("wdelta").textContent=kg.length>1?`שינוי מההתחלה: \u200e${diff>0?"+":""}${diff} ק״ג`:"שקול פעם בשבוע, בבוקר";
+ $("weights").replaceChildren(...kg.slice(-6).reverse().map(x=>{const r=el("div","wrow");r.append(el("span","",x.d),el("b","",x.v+" ק״ג"));return r}));
  if(v.length<2){$("chart").innerHTML="";return}
- const lo=Math.min(...v),r=Math.max(...v)-lo||1;
- $("chart").innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="גרף משקל"><polyline fill="none" stroke="#e5a900" stroke-width="3" points="${v.map((y,i)=>`${5+i*290/(v.length-1)},${90-(y-lo)/r*80}`).join(" ")}"/></svg>`;
+ const lo=Math.min(...v),r=Math.max(...v)-lo||1,pt=v.map((y,i)=>[10+i*280/(v.length-1),85-(y-lo)/r*65]);
+ $("chart").innerHTML=`<svg viewBox="0 0 300 100" role="img" aria-label="גרף משקל"><path fill="#ffc21a33" d="M10 98L${pt.join("L")}L290 98Z"/><polyline fill="none" stroke="#e5a900" stroke-width="3" points="${pt.join(" ")}"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#e5a900"/>`).join("")}</svg>`;
 }
 const refresh=()=>{progress();show(day);renderLog();stats();badges();protein()};
 const pages={train:"💪\nאימון",hist:"📖\nיומן",food:"🥗\nתזונה",prog:"📈\nהתקדמות",more:"⚙️\nעוד"};
@@ -210,11 +221,13 @@ $("exp").onclick=()=>{$("bk").value=JSON.stringify({n,kg,log});$("bk").select();
 $("imp").onclick=()=>{try{const o=JSON.parse($("bk").value);if(!Array.isArray(o.log)||!Array.isArray(o.kg))throw 0;n=Math.floor(Math.min(36,num(o.n)));kg=cleanKg(o.kg);log=cleanLog(o.log);save("n",n);save("kg",kg);save("log",log);day="אבג"[n%3];refresh();$("bkmsg").textContent="הנתונים שוחזרו."}catch(e){$("bkmsg").textContent="הטקסט לא תקין. הדבק את הגיבוי המלא."}};
 let t,ac,lock,R;
 const beep=()=>{if(!ac)return;[0,.25,.5].forEach(w=>{const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+w);o.stop(ac.currentTime+w+.15)})};
-const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
+const lockText=()=>lock&&!lock.released?"🔆 המסך יישאר דולק":"⚠️ המסך עלול להינעל. כבה זמנית נעילה אוטומטית: הגדרות, תצוגה ובהירות";
+const showLock=()=>{const x=$("lockmsg");if(x)x.textContent=lockText()};
+const awake=async()=>{try{if(!lock||lock.released){const l=await navigator.wakeLock.request("screen");if(!R){l.release();return}lock=l;l.addEventListener("release",showLock)}}catch(e){}showLock()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&R)awake()});
 const btn=(x,f,c,id)=>{const b=el("button",c,x);b.onclick=f;if(id)b.id=id;return b};
-const screen=(...a)=>{$("run").replaceChildren(...a,btn("יציאה מהאימון",quit,"main"));$("run").lastChild.className="";$("run").scrollTop=0};
-function close(){clearInterval(t);R=null;$("run").hidden=true;document.querySelector("main").inert=false;try{lock?.release()}catch(e){}}
+const screen=(...a)=>{const w=el("p","",lockText());w.id="lockmsg";$("run").replaceChildren(w,...a,btn("יציאה מהאימון",quit,"main"));$("run").lastChild.className="";$("run").scrollTop=0};
+function close(){clearInterval(t);R=null;$("run").hidden=true;document.querySelector("main").inert=false;try{lock?.release()}catch(e){}lock=null;}
 function quit(){
  clearInterval(t);
  const back=btn("המשך אימון",()=>step(),"main"),out=btn("צא בלי לשמור",close,"main");
@@ -226,6 +239,7 @@ function step(){
  screen(el("p","",`תרגיל ${R.i+1} מתוך ${W[R.d].length}`),el("h2","",name),el("div","big",plan.split("×")[1].trim()),el("p","",`חזרות. סט ${R.s+1} מתוך ${parseInt(plan)}`),el("p","",tip),btn("✓",ok,"main","ok"),el("p","","לחץ כשסיימת את הסט"),btn("איך מבצעים?",()=>howTo(name)));
 }
 function ok(){
+ awake();
  const [name,plan]=W[R.d][R.i];(R.done[name]??=[]).push("✓");
  if(++R.s>=parseInt(plan)){R.s=0;R.i++}
  if(R.i>=W[R.d].length)return finish();
@@ -249,8 +263,11 @@ $("start").onclick=()=>{
 };
 const M={"סקוואט":"רגליים","שכיבות סמיכה":"חזה","גשר ישבן":"ישבן","חתירה עם תיק גב":"גב","פלאנק":"בטן","שכיבות סמיכה רחבות":"חזה","מקבילים על כיסא":"ידיים","כפיפת מרפקים עם תיק":"ידיים","לחיצת כתפיים עם תיק":"כתפיים","מכרעים לאחור":"רגליים","סקוואט בולגרי":"רגליים","הרמת אגן ברגל אחת":"ישבן","שכיבות סמיכה יהלום":"ידיים","עליות תאומים":"רגליים"};
 let pr=load("protein",{});
-const protein=()=>{if(!obj(pr)||pr.d!==today())pr={d:today(),g:0};pr.g=num(pr.g);$("ptext").textContent=`${pr.g} מתוך 110 גרם`;$("pbar").firstElementChild.style.width=Math.min(100,pr.g/1.1)+"%"};
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{protein();pr.g=+b.dataset.p?pr.g+ +b.dataset.p:0;save("protein",pr);protein()});
+const cap=x=>Math.max(0,Math.min(20000,+x||0));
+const protein=()=>{if(!obj(pr)||pr.d!==today())pr={d:today(),g:0,c:0};pr.g=cap(pr.g);pr.c=cap(pr.c);
+ $("ptext").textContent=`${pr.g} מתוך 110 גרם`;$("pbar").firstElementChild.style.width=Math.min(100,pr.g/1.1)+"%";
+ $("ctext").textContent=`${pr.c} מתוך 2,700 קלוריות`;$("cbar").firstElementChild.style.width=Math.min(100,pr.c/27)+"%"};
+document.querySelectorAll("[data-p],[data-c]").forEach(b=>b.onclick=()=>{protein();const k="p" in b.dataset?"g":"c",a=+(b.dataset.p??b.dataset.c);pr[k]=a?pr[k]+a:0;save("protein",pr);protein()});
 const badges=()=>$("badges").replaceChildren(...[[1,"אימון ראשון"],[3,"שבוע מלא"],[12,"חודש"],[24,"שני שלישים"],[36,"סיימת הכול"]].map(([g,x])=>el("span","badge"+(n>=g?" got":""),(n>=g?"🏆 ":"🔒 ")+x)));
 const party=()=>{for(let i=0;i<50;i++){const c=el("i","confetti");c.style.left=Math.random()*100+"vw";c.style.background=["#ffc21a","#3b4fb0","#ff5d73","#2ecc8f"][i%4];c.style.animationDelay=Math.random()*.4+"s";document.body.append(c);setTimeout(()=>c.remove(),2400)}};
 $("addkg").onclick=()=>{const v=parseFloat($("kg").value);if(!(v>30&&v<200))return;const d=new Date();kg.push({d:d.getDate()+"/"+(d.getMonth()+1),v});save("kg",kg);$("kg").value="";stats()};
@@ -279,7 +296,7 @@ function meals(cat){
   const b=el("button","meal"),txt=el("div");
   txt.append(el("b","",name),el("span","pill","🔥 "+kcal+" קל׳"),el("span","pill","💪 "+p+" ג׳ חלבון"),el("span","pill","⏱️ "+min+" דק׳"));
   b.append(el("span","emo",emo),txt);
-  b.onclick=()=>{const add=el("button","main","אכלתי, הוסף "+p+" גרם חלבון");add.onclick=()=>{protein();pr.g+=+p;save("protein",pr);protein();closePop()};
+  b.onclick=()=>{const add=el("button","main","אכלתי, הוסף למעקב היומי");add.onclick=()=>{protein();pr.g+=+p;pr.c+=+kcal;save("protein",pr);protein();closePop()};
    const list=el("ol");ing.split(", ").forEach(x=>list.append(el("li","",x)));
    popup(el("h3","",emo+" "+name),list,el("div","tip","👨‍🍳 "+how),add,closeBtn("סגור"))};
   return b}));
