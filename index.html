@@ -55,10 +55,20 @@ h1{font-family:T,-apple-system,sans-serif;text-align:center;font-size:2rem}
 #run[hidden]{display:none}#run h2{font-size:2rem}.big{font-size:3.5rem;font-weight:700;margin:12px 0}
 #ok{width:140px;height:140px;border-radius:50%;font-size:4rem;margin:12px auto;display:block}
 #run ol{text-align:start}
+main{padding-bottom:110px}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:15;margin:0;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));justify-content:center}
+nav button{max-width:130px;border-color:transparent}
+#pop{position:fixed;inset:0;z-index:30;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}#pop[hidden]{display:none}
+.box{background:var(--card);border-radius:20px;border-top:8px solid var(--hi);padding:18px;width:100%;max-width:420px;max-height:85%;overflow:auto;text-align:center}
+.box h3{margin:0 0 10px;font-size:1.4rem}.box ol{list-style:none;padding:0;counter-reset:s}
+.box li{counter-increment:s;background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}
+.box li::before{content:counter(s);display:block;width:28px;height:28px;line-height:28px;margin:0 auto 4px;border-radius:50%;background:var(--hi);color:var(--on);font-weight:700}
+.tip{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}.box input{width:100%;text-align:center;margin:8px 0}
 </style>
 </head>
 <body>
 <div id="run" hidden role="dialog" aria-modal="true"></div>
+<div id="pop" hidden role="dialog" aria-modal="true"></div>
 <main>
 <h1>36 אימונים בבית</h1>
 <div id="grid" aria-hidden="true"></div><p id="count"></p>
@@ -73,7 +83,7 @@ h1{font-family:T,-apple-system,sans-serif;text-align:center;font-size:2rem}
 <p id="msg" role="status"></p>
 </section>
 
-<section id="hist" hidden><h2>יומן אימונים</h2><div id="log"></div><button id="undo">מחק את האימון האחרון</button></section>
+<section id="hist" hidden><h2>יומן אימונים</h2><div id="log"></div></section>
 
 <section id="prog" hidden>
 <div class="card" id="stats"></div>
@@ -140,16 +150,30 @@ function progress(){
 function show(d){
  day=d;$("tabs").replaceChildren(...Object.keys(W).map(k=>{const b=el("button","","אימון "+k+"׳");b.setAttribute("aria-pressed",k===d);b.onclick=()=>show(k);return b}));
  $("list").replaceChildren(...W[d].map(([name,plan,tip])=>{
-  const c=el("div","card"),b=el("button","name",name),how=el("div","how"),h=H[name];
-  how.hidden=true;b.setAttribute("aria-expanded","false");
-  b.onclick=()=>{how.hidden=!how.hidden;b.setAttribute("aria-expanded",!how.hidden)};
-  const ol=el("ol");h[0].forEach(x=>ol.append(el("li","",x)));
-  how.append(ol,el("p","","טעות נפוצה: "+h[1]),el("p","","קל יותר: "+h[2]),el("p","","קשה יותר: "+h[3]));
+  const c=el("div","card"),b=el("button","name",name);
+  b.onclick=()=>howTo(name);
   c.append(el("span","tag",M[name]),b,el("div","",plan),el("p","",tip));
-  c.append(how);return c}));
+  return c}));
+}
+const TYPE={"א":"רגליים, ישבן וחזה","ב":"חזה וידיים","ג":"ישבן, רגליים וגב"};
+const closePop=()=>$("pop").hidden=true;
+function popup(...a){const box=el("div","box");box.append(...a);$("pop").replaceChildren(box);$("pop").hidden=false}
+function closeBtn(x){const b=el("button","",x);b.onclick=closePop;return b}
+function howTo(name){
+ const h=H[name],ol=el("ol");h[0].forEach(x=>ol.append(el("li","",x)));
+ popup(el("h3","",name),ol,el("div","tip","⚠️ טעות נפוצה: "+h[1]),el("div","tip","🟢 קל יותר: "+h[2]),el("div","tip","🔥 קשה יותר: "+h[3]),closeBtn("הבנתי"));
+}
+function askDelete(entry){
+ const i=el("input"),err=el("p",""),yes=el("button","main","מחק אימון");
+ i.type="password";i.inputMode="numeric";i.placeholder="סיסמה";i.setAttribute("aria-label","סיסמה");
+ yes.onclick=()=>{const k=log.indexOf(entry);if(i.value!=="1234"){err.textContent="סיסמה שגויה";i.value="";return}
+  if(k<0)return closePop();log.splice(k,1);n=Math.max(0,n-1);save("log",log);save("n",n);day="אבג"[n%3];closePop();refresh()};
+ popup(el("h3","","מחיקת אימון"),el("p","",`${entry.d}, אימון ${entry.day}׳`),i,err,yes,closeBtn("ביטול"));
 }
 function renderLog(){
- $("log").replaceChildren(...[...log].reverse().map(s=>{const c=el("div","card");c.append(el("b","",`${s.d}, אימון ${s.day}׳`));Object.entries(s.ex).forEach(([k,v])=>c.append(el("div","",k+": "+v.filter(Boolean).length+" סטים")));return c}));
+ $("log").replaceChildren(...[...log].reverse().map(s=>{const c=el("div","card"),del=el("button","","🗑️ מחק");del.onclick=()=>askDelete(s);
+  c.append(el("span","tag","אימון "+s.day+"׳"),el("b","",s.d),el("p","",TYPE[s.day]));
+  Object.entries(s.ex).forEach(([k,v])=>c.append(el("div","",k+": "+v.filter(Boolean).length+" סטים")));c.append(del);return c}));
  if(!log.length)$("log").append(el("p","","עדיין אין אימונים ביומן. סיים אימון ראשון והוא יופיע כאן."));
 }
 function stats(){
@@ -163,9 +187,8 @@ function stats(){
  $("chart").innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="גרף משקל"><polyline fill="none" stroke="#e5a900" stroke-width="3" points="${v.map((y,i)=>`${5+i*290/(v.length-1)},${90-(y-lo)/r*80}`).join(" ")}"/></svg>`;
 }
 const refresh=()=>{progress();show(day);renderLog();stats();badges();protein()};
-const pages={train:"אימון",hist:"יומן",prog:"התקדמות",more:"עוד"};
-function go(p){Object.keys(pages).forEach(k=>$(k).hidden=k!==p);$("nav").replaceChildren(...Object.entries(pages).map(([k,t])=>{const b=el("button","",t);b.setAttribute("aria-pressed",k===p);b.onclick=()=>go(k);return b}))}
-let sure=0;$("undo").onclick=()=>{if(!log.length)return;if(Date.now()-sure>4000){sure=Date.now();$("undo").textContent="לחץ שוב כדי למחוק";setTimeout(()=>$("undo").textContent="מחק את האימון האחרון",4000);return}sure=0;log.pop();n=Math.max(0,n-1);save("log",log);save("n",n);day="אבג"[n%3];refresh()};
+const pages={train:"💪 אימון",hist:"📖 יומן",prog:"📈 התקדמות",more:"⚙️ עוד"};
+function go(p){Object.keys(pages).forEach(k=>$(k).hidden=k!==p);$("nav").replaceChildren(...Object.entries(pages).map(([k,t])=>{const b=el("button","",t);b.setAttribute("aria-pressed",k===p);b.onclick=()=>{go(k);scrollTo(0,0)};return b}))}
 $("exp").onclick=()=>{$("bk").value=JSON.stringify({n,kg,log});$("bk").select();$("bkmsg").textContent="העתק את הטקסט ושמור אותו."};
 $("imp").onclick=()=>{try{const o=JSON.parse($("bk").value);if(!Array.isArray(o.log)||!Array.isArray(o.kg))throw 0;n=Math.floor(Math.min(36,num(o.n)));kg=cleanKg(o.kg);log=cleanLog(o.log);save("n",n);save("kg",kg);save("log",log);day="אבג"[n%3];refresh();$("bkmsg").textContent="הנתונים שוחזרו."}catch(e){$("bkmsg").textContent="הטקסט לא תקין. הדבק את הגיבוי המלא."}};
 let t,ac,lock,R;
@@ -182,9 +205,8 @@ function quit(){
 }
 function step(){
  clearInterval(t);
- const [name,plan,tip]=W[R.d][R.i],h=H[name],how=el("div");how.hidden=true;
- const ol=el("ol");h[0].forEach(x=>ol.append(el("li","",x)));how.append(ol,el("p","","טעות נפוצה: "+h[1]),el("p","","קל יותר: "+h[2]),el("p","","קשה יותר: "+h[3]));
- screen(el("p","",`תרגיל ${R.i+1} מתוך ${W[R.d].length}`),el("h2","",name),el("div","big",plan.split("×")[1].trim()),el("p","",`חזרות. סט ${R.s+1} מתוך ${parseInt(plan)}`),el("p","",tip),btn("✓",ok,"main","ok"),el("p","","לחץ כשסיימת את הסט"),btn("איך מבצעים?",()=>how.hidden=!how.hidden),how);
+ const [name,plan,tip]=W[R.d][R.i];
+ screen(el("p","",`תרגיל ${R.i+1} מתוך ${W[R.d].length}`),el("h2","",name),el("div","big",plan.split("×")[1].trim()),el("p","",`חזרות. סט ${R.s+1} מתוך ${parseInt(plan)}`),el("p","",tip),btn("✓",ok,"main","ok"),el("p","","לחץ כשסיימת את הסט"),btn("איך מבצעים?",()=>howTo(name)));
 }
 function ok(){
  const [name,plan]=W[R.d][R.i];(R.done[name]??=[]).push("✓");
